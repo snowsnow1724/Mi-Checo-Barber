@@ -1,0 +1,53 @@
+# Opcional: "Blueprint" de Render. Si prefieres el camino manual, ignora este archivo.
+services:
+  - type: web
+    name: checobarber-api
+    runtime: node
+    rootDir: back
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_SSL
+        value: "true"
+      - key: DB_PORT
+        value: "5432"
+      - key: PAYPAL_ENV
+        value: sandbox
+      - key: STORE_NAME
+        value: ChecoBarber
+      - key: MONGO_DB
+        value: checobarber
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: FRONT_URL
+        sync: false
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_EMAIL
+        sync: false
+      - key: GOOGLE_PRIVATE_KEY
+        sync: false
+      - key: GOOGLE_CALENDAR_ID
+        sync: false

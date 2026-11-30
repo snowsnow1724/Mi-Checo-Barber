@@ -48,7 +48,12 @@ const server = new ApolloServer({
 });
 await server.start();
 
-app.use(cors());
+// CORS: solo el front desplegado (CORS_ORIGIN o FRONT_URL). Si ninguno está definido, queda abierto.
+const allowedOrigin = (process.env.CORS_ORIGIN || process.env.FRONT_URL || "").trim().replace(/\/$/, "");
+app.use(cors(allowedOrigin ? { origin: allowedOrigin } : undefined));
+
+// Health check para Render (y para comprobar rápido que el servidor despertó)
+app.get("/health", (_req, res) => res.json({ ok: true }));
 
 // Webhooks de Mercado Pago y PayPal (deben ser accesibles desde internet)
 app.use("/webhooks", express.json({ limit: "1mb" }), webhooksRouter);
