@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171717" />
+    <title>Sin conexión | ChecoBarber</title>
+    <style>
+      /* Todo inline: esta página debe verse aunque no haya red ni CSS externo */
+      :root { --fondo: #ffffff; --texto: #171717; --suave: #737373; --borde: #e5e5e5; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--fondo); color: var(--texto); font-family: ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace; }
+      main { width: 100%; max-width: 440px; text-align: center; }
+      img { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
+      h1 { font-size: 1.4rem; margin: 16px 0 8px; }
+      p { color: var(--suave); line-height: 1.5; margin: 0 0 16px; font-size: .9rem; }
+      .acciones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      button, a.btn { font: inherit; font-size: .85rem; padding: 9px 16px; cursor: pointer; text-decoration: none; border: 1px solid var(--texto); }
+      button { background: var(--texto); color: var(--fondo); }
+      a.btn { background: var(--fondo); color: var(--texto); }
+      section { margin-top: 28px; text-align: left; border-top: 1px solid var(--borde); padding-top: 16px; }
+      section[hidden] { display: none; }
+      h2 { font-size: .85rem; margin: 0 0 8px; }
+      ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+      li a { color: var(--texto); font-size: .85rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="ChecoBarber" width="96" height="96" />
+      <h1>Estás sin conexión</h1>
+      <p>Esta página no está guardada en tu dispositivo. Reconéctate para verla, o revisa lo que ya visitaste antes.</p>
+      <div class="acciones">
+        <button type="button" id="reintentar">Reintentar</button>
+        <a class="btn" href="/">Ir al catálogo guardado</a>
+      </div>
+      <section id="guardadas" hidden>
+        <h2>Disponible sin conexión</h2>
+        <ul id="lista"></ul>
+      </section>
+    </main>
+    <script>
+      document.getElementById('reintentar').addEventListener('click', function () { location.reload() })
+      // Lista lo que el Service Worker ya guardó (mismo nombre de caché que en sw.js)
+      if ('caches' in window) {
+        caches.open('cb-pages-v1').then(function (cache) {
+          return cache.keys().then(function (claves) {
+            var lista = document.getElementById('lista')
+            return Promise.all(claves.slice(0, 20).map(function (req) {
+              return cache.match(req).then(function (res) { return res ? res.text() : '' }).then(function (html) {
+                var m = html.match(/<title>([^<]*)<\/title>/i)
+                var ruta = new URL(req.url).pathname + new URL(req.url).search
+                var li = document.createElement('li')
+                var a = document.createElement('a')
+                a.href = ruta
+                a.textContent = (m && m[1].trim()) || ruta
+                li.appendChild(a)
+                lista.appendChild(li)
+              })
+            })).then(function () { if (lista.children.length) document.getElementById('guardadas').hidden = false })
+          })
+        }).catch(function () {})
+      }
+    </script>
+  </body>
+</html>

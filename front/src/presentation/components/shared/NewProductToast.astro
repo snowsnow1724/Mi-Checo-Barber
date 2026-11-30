@@ -89,6 +89,20 @@ const { admin = false } = Astro.props
     setTimeout(() => card.remove(), VISIBLE_MS)
   }
 
+  // Si la pestaña está oculta y el usuario dio permiso, el aviso lo muestra el Service Worker
+  async function notifyNewProduct(product: NewProduct) {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return
+    const admin = document.getElementById('toast-root')?.dataset.admin === '1'
+    const registro = await navigator.serviceWorker?.ready
+    await registro?.showNotification('Nuevo producto en ChecoBarber', {
+      body: `${product.name} · ${money.format(product.price)}`,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: `producto-${product.id}`,
+      data: { url: admin ? `/dashboard/productos/${product.id}` : `/producto/${product.id}` },
+    })
+  }
+
   async function init() {
     if (flags.__newProductSubscribed || initializing) return
     const url = document.getElementById('toast-root')?.dataset.ws
@@ -106,6 +120,7 @@ const { admin = false } = Astro.props
           next: ({ data }) => {
             if (!data?.productCreated) return
             show(data.productCreated)
+            void notifyNewProduct(data.productCreated).catch(() => {})
             void refreshCatalog()
           },
           error: (err: unknown) => console.warn('[suscripción productCreated] se detuvo:', err),

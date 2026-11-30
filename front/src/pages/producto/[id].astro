@@ -25,6 +25,9 @@ if (!error && product && !Astro.locals.user) {
 } else {
   Astro.response.headers.set('Cache-Control', 'private, no-store')
 }
+
+// El Service Worker no guarda esta página si el backend falló (así no pisa la copia buena)
+if (error) Astro.response.headers.set('X-Pagina-Con-Error', '1')
 ---
 
 <BaseLayout

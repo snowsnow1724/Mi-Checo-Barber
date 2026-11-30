@@ -12,11 +12,21 @@ export default defineConfig({
   integrations: [
     react(),
     AstroPWA({
-      // Genera /manifest.webmanifest y /sw.js en el build.
-      // El registro del Service Worker lo hace BaseLayout.astro (injectRegister: false).
+      // Service Worker propio en public/sw.js (JavaScript clásico). Con @vite-pwa/astro 2.x,
+      // injectManifest solo INYECTA en él la lista de archivos del build (self.__WB_MANIFEST);
+      // no lo compila. El registro lo hace BaseLayout.astro.
+      strategies: 'injectManifest',
       registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'favicon.ico', 'icons/apple-touch-icon.png'],
+      maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      injectManifest: {
+        swSrc: 'public/sw.js',
+        // Shell: JS, CSS, fuentes, offline.html, iconos y logo. Las páginas SSR NO van aquí:
+        // se guardan en tiempo de ejecución (network-first) desde sw.js.
+        globPatterns: ['**/*.{js,css,woff2,html}', 'icons/*.png', 'favicon.*', 'logo.*'],
+        globIgnores: ['sw.js', 'workbox-*.js'],
+      },
       manifest: {
         id: '/',
         name: 'ChecoBarber · Barbería y tienda',
@@ -37,13 +47,6 @@ export default defineConfig({
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-      },
-      // Alcance de ESTE paso: solo instalable. No se cachean páginas (la tienda es SSR con sesión).
-      // El offline real es el siguiente paso.
-      workbox: {
-        globPatterns: ['**/*.{js,css,woff2}', 'icons/*.png'],
-        navigateFallback: null,
-        cleanupOutdatedCaches: true,
       },
     }),
   ],

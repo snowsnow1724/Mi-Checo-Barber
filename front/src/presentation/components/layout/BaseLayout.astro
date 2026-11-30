@@ -2,6 +2,7 @@
 import '@/styles/global.css'
 import TopBar from '@/presentation/components/layout/TopBar.astro'
 import Footer from '@/presentation/components/layout/Footer.astro'
+import OfflineBanner from '@/presentation/components/layout/OfflineBanner.astro'
 import NewProductToast from '@/presentation/components/shared/NewProductToast.astro'
 import { optimizedImageUrl } from '@/infrastructure/images/optimizedImageUrl'
 interface Props {
@@ -59,11 +60,35 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
     </main>
    <Footer />
     <NewProductToast />
+    <OfflineBanner />
     <script>
-      // Registro del Service Worker (generado por @vite-pwa/astro). Solo en producción.
+      // Service Worker (src/sw.js): solo en producción
       if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        const teniaControlador = Boolean(navigator.serviceWorker.controller)
+        let recargando = false
+
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => console.error('[pwa] No se pudo registrar el SW', err))
+        })
+
+        // Actualización limpia: cuando un SW nuevo toma el control, se recarga una vez para usar los archivos nuevos
+        // (no se recarga en la primera instalación ni en medio de un pago).
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          const enPago = location.pathname.startsWith('/checkout') || location.pathname.startsWith('/pago')
+          if (!teniaControlador || recargando || enPago) return
+          recargando = true
+          location.reload()
+        })
+
+        // Volvió la red: reintenta las citas pendientes (navegadores sin Background Sync)
+        window.addEventListener('online', () => {
+          navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ tipo: 'REINTENTAR' }))
+        })
+
+        // Cerrar sesión: borra del dispositivo las páginas guardadas
+        document.addEventListener('submit', (e) => {
+          const form = e.target as HTMLFormElement | null
+          if (form?.getAttribute('action') === '/salir') navigator.serviceWorker.controller?.postMessage({ tipo: 'LIMPIAR_PAGINAS' })
         })
       }
     </script>
