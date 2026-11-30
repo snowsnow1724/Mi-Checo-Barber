@@ -32,7 +32,7 @@ const q = Astro.url.searchParams.get('q') ?? ''
     </InputGroup>
   </form>
 
-  <nav class="ml-auto flex items-center gap-3">
+  <nav class="flex w-full min-w-0 max-w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto">
       <a href="/citas" class={buttonVariants({ variant: 'ghost', size: 'lg' })}>Agendar cita</a>
     {user && <a href="/mis-compras" class={buttonVariants({ variant: 'ghost', size: 'lg' })}>Mis compras</a>}
     <CartBadge />
