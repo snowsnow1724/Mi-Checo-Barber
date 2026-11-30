@@ -32,6 +32,11 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#171717" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="ChecoBarber" />
     <link rel="preload" as="image" href={optimizedPreloadImage} fetchpriority="high" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -54,6 +59,14 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
     </main>
    <Footer />
     <NewProductToast />
+    <script>
+      // Registro del Service Worker (generado por @vite-pwa/astro). Solo en producción.
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => console.error('[pwa] No se pudo registrar el SW', err))
+        })
+      }
+    </script>
   </body>
   
 </html>

@@ -1,6 +1,7 @@
 ---
 import { MagnifyingGlassIcon, SignOutIcon } from '@phosphor-icons/react/dist/ssr'
 import CartBadge from '@/presentation/components/customer/CartBadge.astro'
+import BotonInstalar from '@/presentation/components/shared/BotonInstalar'
 import ProductImage from '@/presentation/components/shared/ProductImage.astro'
 import { buttonVariants } from '@/presentation/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/presentation/components/ui/input-group'
@@ -11,7 +12,7 @@ const q = Astro.url.searchParams.get('q') ?? ''
 
 <header class="sticky top-0 z-50 flex min-h-22.5 flex-wrap items-center gap-x-6 gap-y-3 border-b bg-background px-4 py-3 md:px-8">
   <a href="/" class="h-16 w-25 shrink-0">
-    <ProductImage src="/logo.jpg" alt="ChecoBarber" width="708" height="733" loading="eager" pictureClass="block size-full" imageClass="size-full object-contain object-center" />
+    <ProductImage src="/logo.jpg" alt="ChecoBarber" width={708} height={733} loading="eager" pictureClass="block size-full" imageClass="size-full object-contain object-center" />
   </a>
 
   <!-- 3. Le agregamos un ID al formulario y quitamos el botón de submit manual -->
@@ -33,6 +34,7 @@ const q = Astro.url.searchParams.get('q') ?? ''
   </form>
 
   <nav class="ml-auto flex items-center gap-3">
+    <BotonInstalar client:only="react" />
       <a href="/citas" class={buttonVariants({ variant: 'ghost', size: 'lg' })}>Agendar cita</a>
     {user && <a href="/mis-compras" class={buttonVariants({ variant: 'ghost', size: 'lg' })}>Mis compras</a>}
     <CartBadge />
