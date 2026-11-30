@@ -67,8 +67,11 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
         const teniaControlador = Boolean(navigator.serviceWorker.controller)
         let recargando = false
 
+        // Se registra cuando el navegador está libre, para no competir con el LCP ni con el resto de la carga
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => console.error('[pwa] No se pudo registrar el SW', err))
+          const registrar = () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => console.error('[pwa] No se pudo registrar el SW', err))
+          if ('requestIdleCallback' in window) requestIdleCallback(registrar, { timeout: 5000 })
+          else setTimeout(registrar, 3000)
         })
 
         // Actualización limpia: cuando un SW nuevo toma el control, se recarga una vez para usar los archivos nuevos

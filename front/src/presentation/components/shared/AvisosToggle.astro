@@ -1,0 +1,60 @@
+---
+// Permiso de notificaciones (Notification API). Sin React: solo un script pequeño.
+// La notificación la muestra el Service Worker (registration.showNotification).
+---
+
+<div id="avisos" hidden class="flex flex-wrap items-center gap-3 text-xs">
+  <button
+    type="button"
+    id="avisos-activar"
+    hidden
+    class="inline-flex h-9 items-center gap-2 border border-current px-3 transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+      <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+    Activar avisos
+  </button>
+  <p id="avisos-estado" role="status" hidden></p>
+  <button type="button" id="avisos-probar" hidden class="underline transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2">
+    Probar aviso
+  </button>
+</div>
+
+<script>
+  const raiz = document.getElementById('avisos')
+  const activar = document.getElementById('avisos-activar') as HTMLButtonElement | null
+  const estado = document.getElementById('avisos-estado')
+  const probar = document.getElementById('avisos-probar') as HTMLButtonElement | null
+
+  async function mostrar(titulo: string, cuerpo: string) {
+    const registro = await navigator.serviceWorker.ready
+    await registro.showNotification(titulo, {
+      body: cuerpo,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: 'avisos',
+      data: { url: '/' },
+    })
+  }
+
+  function pintar() {
+    if (!raiz || !activar || !estado || !probar) return
+    const permiso = Notification.permission
+    activar.hidden = permiso !== 'default'
+    probar.hidden = permiso !== 'granted'
+    estado.hidden = permiso === 'default'
+    estado.textContent = permiso === 'granted' ? 'Avisos activados' : permiso === 'denied' ? 'Los avisos están bloqueados en este navegador' : ''
+    raiz.hidden = false
+  }
+
+  if (raiz && 'Notification' in window && 'serviceWorker' in navigator) {
+    pintar()
+    activar?.addEventListener('click', async () => {
+      const permiso = await Notification.requestPermission()
+      pintar()
+      if (permiso === 'granted') await mostrar('Avisos activados', 'Te avisaremos de productos nuevos y de tus citas.')
+    })
+    probar?.addEventListener('click', () => void mostrar('Aviso de prueba', 'Así se ven los avisos de ChecoBarber.'))
+  }
+</script>

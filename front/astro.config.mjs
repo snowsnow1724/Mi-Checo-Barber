@@ -24,8 +24,27 @@ export default defineConfig({
         swSrc: 'public/sw.js',
         // Shell: JS, CSS, fuentes, offline.html, iconos y logo. Las páginas SSR NO van aquí:
         // se guardan en tiempo de ejecución (network-first) desde sw.js.
-        globPatterns: ['**/*.{js,css,woff2,html}', 'icons/*.png', 'favicon.*', 'logo.*'],
-        globIgnores: ['sw.js', 'workbox-*.js'],
+        globPatterns: ['**/*.{js,css,woff2,html}', 'icons/*.png', 'favicon.*', 'logo.webp', 'logo.jpg'],
+        globIgnores: [
+          'sw.js',
+          'workbox-*.js',
+          // Panel de administración, pago y facturación: no se usan sin conexión
+          '**/*Admin*',
+          '**/Checkout.*',
+          '**/Payment.*',
+          '**/PickupPayments.*',
+          '**/paymentsApi.*',
+          '**/Invoice*',
+          '**/DatosFiscales*',
+          '**/FiscalFields.*',
+          '**/OrderTracking.*',
+          '**/ClientRouter*',
+          // De la fuente solo el subconjunto latino
+          '**/jetbrains-mono-cyrillic*',
+          '**/jetbrains-mono-greek*',
+          '**/jetbrains-mono-latin-ext*',
+          '**/jetbrains-mono-vietnamese*',
+        ],
       },
       manifest: {
         id: '/',

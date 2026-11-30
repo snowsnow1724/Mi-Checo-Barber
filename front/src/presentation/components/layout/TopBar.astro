@@ -1,7 +1,6 @@
 ---
 import { MagnifyingGlassIcon, SignOutIcon } from '@phosphor-icons/react/dist/ssr'
 import CartBadge from '@/presentation/components/customer/CartBadge.astro'
-import BotonInstalar from '@/presentation/components/shared/BotonInstalar'
 import ProductImage from '@/presentation/components/shared/ProductImage.astro'
 import { buttonVariants } from '@/presentation/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/presentation/components/ui/input-group'
@@ -34,7 +33,6 @@ const q = Astro.url.searchParams.get('q') ?? ''
   </form>
 
   <nav class="ml-auto flex items-center gap-3">
-    <BotonInstalar client:only="react" />
       <a href="/citas" class={buttonVariants({ variant: 'ghost', size: 'lg' })}>Agendar cita</a>
     {user && <a href="/mis-compras" class={buttonVariants({ variant: 'ghost', size: 'lg' })}>Mis compras</a>}
     <CartBadge />

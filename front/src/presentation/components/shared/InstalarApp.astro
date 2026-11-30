@@ -1,0 +1,46 @@
+---
+// Botón propio "Instalar app" (beforeinstallprompt). Sin React: solo un script pequeño.
+// Está oculto hasta que el navegador avisa que la app es instalable (Chrome/Edge/Android).
+---
+
+<button
+  type="button"
+  id="instalar-app"
+  hidden
+  class="inline-flex h-9 items-center gap-2 border border-current px-3 text-xs transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
+>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+    <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
+  </svg>
+  Instalar app
+</button>
+
+<script>
+  interface BeforeInstallPromptEvent extends Event {
+    prompt: () => Promise<void>
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+  }
+
+  const boton = document.getElementById('instalar-app') as HTMLButtonElement | null
+  let evento: BeforeInstallPromptEvent | null = null
+
+  // Si ya se abrió como app instalada, no se ofrece
+  if (boton && !window.matchMedia('(display-mode: standalone)').matches) {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault() // evita el mini-aviso automático; el prompt lo lanza este botón
+      evento = e as BeforeInstallPromptEvent
+      boton.hidden = false
+    })
+    window.addEventListener('appinstalled', () => {
+      evento = null
+      boton.hidden = true
+    })
+    boton.addEventListener('click', async () => {
+      if (!evento) return
+      await evento.prompt()
+      await evento.userChoice
+      evento = null // el evento solo se puede usar una vez
+      boton.hidden = true
+    })
+  }
+</script>
