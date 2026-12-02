@@ -1,0 +1,23 @@
+---
+import type { Category } from '@/domain/catalog/Category'
+import type { Product } from '@/domain/catalog/Product'
+import { alternates, getLocale, useTranslations } from '@/i18n/ui'
+import Shop from '@/presentation/components/customer/Shop.astro'
+import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+
+interface Props {
+  categories: Category[]
+  products: Product[]
+  search: string
+  error: string
+}
+
+const { categories, products, search, error } = Astro.props
+const t = useTranslations(getLocale(Astro.currentLocale))
+---
+
+<BaseLayout title={t('meta.homeTitle')} description={t('meta.homeDesc')} alternates={alternates.home()}>
+  <div id="products">
+    <Shop categories={categories} products={products} search={search} error={error} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,10 @@
+---
+import { isAltLocale } from '@/i18n/ui'
+import { loadCategory } from '@/presentation/pages/loaders'
+import CategoryPage from '@/presentation/pages/CategoryPage.astro'
+
+if (!isAltLocale(Astro.params.lang)) return Astro.rewrite('/404')
+const data = await loadCategory(Astro)
+---
+
+<CategoryPage {...data} />

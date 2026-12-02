@@ -1,0 +1,52 @@
+---
+import type { Product } from '@/domain/catalog/Product'
+import { alternates, getLocale, useTranslations } from '@/i18n/ui'
+import ProductDetail from '@/presentation/components/customer/ProductDetail.astro'
+import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+
+interface Props {
+  id: string
+  product: Product | null
+  error: string
+}
+
+const { id, product, error } = Astro.props
+const t = useTranslations(getLocale(Astro.currentLocale))
+const name = product?.name ?? t('product.fallbackName')
+---
+
+<BaseLayout
+  title={`${name} | ChecoBarber`}
+  description={product?.description || t('product.fallbackDesc', { name })}
+  image={product?.img || '/logo.jpg'}
+  preloadImage={product?.img || '/logo.jpg'}
+  type={product ? 'product' : 'website'}
+  alternates={alternates.product(id)}
+>
+  {error && <div class="p-10 text-destructive">Error: {error}</div>}
+  {!error && !product && <div class="p-10">{t('product.notFound')}</div>}
+  {product && (
+    <>
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.description,
+          image: new URL(product.img, Astro.url.origin).href,
+          sku: product.id,
+          brand: { '@type': 'Brand', name: 'ChecoBarber' },
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'MXN',
+            price: product.price.toFixed(2),
+            availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            url: new URL(Astro.url.pathname, Astro.url.origin).href,
+          },
+        }).replace(/</g, '\\u003c')}
+      />
+      <ProductDetail product={product} />
+    </>
+  )}
+</BaseLayout>

@@ -1,0 +1,25 @@
+---
+import type { Category } from '@/domain/catalog/Category'
+import { alternates, getLocale, useTranslations } from '@/i18n/ui'
+import Shop from '@/presentation/components/customer/Shop.astro'
+import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+
+interface Props {
+  id: string
+  categories: Category[]
+  category: Category | null
+  error: string
+}
+
+const { id, categories, category, error } = Astro.props
+const t = useTranslations(getLocale(Astro.currentLocale))
+const name = category?.name ?? t('meta.categoryFallback')
+---
+
+<BaseLayout
+  title={`${name} | ChecoBarber`}
+  description={category?.description || t('meta.categoryDesc', { name })}
+  alternates={alternates.category(id)}
+>
+  <Shop categories={categories} products={category?.products ?? []} activeCategoryId={id || null} error={error} />
+</BaseLayout>

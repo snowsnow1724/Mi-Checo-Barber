@@ -1,0 +1,10 @@
+---
+import { isAltLocale } from '@/i18n/ui'
+import { loadProduct } from '@/presentation/pages/loaders'
+import ProductPage from '@/presentation/pages/ProductPage.astro'
+
+if (!isAltLocale(Astro.params.lang)) return Astro.rewrite('/404')
+const data = await loadProduct(Astro)
+---
+
+<ProductPage {...data} />

@@ -12,6 +12,8 @@ const GUARDAR_PAGINAS_CON_SESION = true
 const MAX_PAGINAS = 40
 const MAX_IMAGENES = 120
 const TIMEOUT_RED_MS = 5000
+// Idiomas con prefijo en la URL (los de astro.config.mjs menos el de por defecto). Al agregar un idioma, agrégalo aquí.
+const IDIOMAS = ['en']
 
 const PRECACHE = self.__WB_MANIFEST || []
 const VERSION = hashCorto(JSON.stringify(PRECACHE))
@@ -47,14 +49,16 @@ self.addEventListener('install', (event) => {
       // CSS, JS, fuentes e iconos: lo que falle no bloquea la instalación
       await Promise.allSettled([...urls].filter((url) => url !== OFFLINE_URL).map((url) => precachear(cache, url)))
 
-      // HTML del shell: la portada (catálogo) queda lista aunque el usuario aún no navegue
-      try {
-        const portada = await fetch(new Request('/', { cache: 'reload' }))
-        if (esRespuestaGuardable(portada)) {
-          await (await caches.open(CACHE_PAGINAS)).put('/', await sinRedireccion(portada))
+      // HTML del shell: la portada (catálogo) en cada idioma queda lista aunque el usuario aún no navegue
+      for (const portadaUrl of ['/', ...IDIOMAS.map((l) => `/${l}/`)]) {
+        try {
+          const portada = await fetch(new Request(portadaUrl, { cache: 'reload' }))
+          if (esRespuestaGuardable(portada)) {
+            await (await caches.open(CACHE_PAGINAS)).put(portadaUrl, await sinRedireccion(portada))
+          }
+        } catch {
+          /* sin red durante la instalación: se guardará en la primera visita */
         }
-      } catch {
-        /* sin red durante la instalación: se guardará en la primera visita */
       }
 
       await self.skipWaiting() // el SW nuevo no espera a que se cierren las pestañas
@@ -137,7 +141,9 @@ async function guardarPaginaOffline(cache) {
 // Páginas públicas del catálogo que sí se guardan para usar sin conexión
 function esPaginaDeCatalogo(url) {
   const p = url.pathname
-  return p === '/' || p === '/carrito' || p.startsWith('/categoria/') || p.startsWith('/producto/')
+  const esp = p === '/' || p === '/carrito' || p.startsWith('/categoria/') || p.startsWith('/producto/')
+  const otro = IDIOMAS.some((l) => p === `/${l}` || p === `/${l}/` || p === `/${l}/cart` || p.startsWith(`/${l}/category/`) || p.startsWith(`/${l}/product/`))
+  return esp || otro
 }
 
 // Una respuesta se guarda solo si salió bien y la página no reportó un error de backend

@@ -1,7 +1,9 @@
- ---
+---
 import '@/styles/global.css'
+import { defaultLocale, getLocale, locales, ogLocale, useTranslations, type Alternates } from '@/i18n/ui'
 import TopBar from '@/presentation/components/layout/TopBar.astro'
 import Footer from '@/presentation/components/layout/Footer.astro'
+import OfflineBanner from '@/presentation/components/layout/OfflineBanner.astro'
 import NewProductToast from '@/presentation/components/shared/NewProductToast.astro'
 import { optimizedImageUrl } from '@/infrastructure/images/optimizedImageUrl'
 interface Props {
@@ -10,33 +12,49 @@ interface Props {
   image?: string
   preloadImage?: string
   type?: 'website' | 'product'
+  // Versiones de esta misma página en cada idioma (hreflang y selector de idioma)
+  alternates?: Alternates
 }
 
+const locale = getLocale(Astro.currentLocale)
+const t = useTranslations(locale)
 const {
   title = 'ChecoBarber',
-  description = 'Descubre productos para cabello y barba y agenda tu cita en ChecoBarber.',
+  description = t('meta.defaultDesc'),
   image = '/logo.jpg',
   preloadImage = '/logo.jpg',
   type = 'website',
+  alternates = {},
 } = Astro.props
+const alternateLinks = locales.filter((l) => alternates[l]).map((l) => ({ hreflang: l, href: new URL(alternates[l]!, Astro.url.origin).href }))
+const defaultAlternate = alternates[defaultLocale] ? new URL(alternates[defaultLocale]!, Astro.url.origin).href : null
 const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
 const socialImage = new URL(image, Astro.url.origin).href
 const optimizedPreloadImage = optimizedImageUrl(preloadImage)
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
+    <!-- PWA -->
+    <link rel="manifest" href={locale === defaultLocale ? '/manifest.webmanifest' : `/manifest.${locale}.webmanifest`} />
+    <meta name="theme-color" content="#171717" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="ChecoBarber" />
     <link rel="preload" as="image" href={optimizedPreloadImage} fetchpriority="high" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternateLinks.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+    {defaultAlternate && <link rel="alternate" hreflang="x-default" href={defaultAlternate} />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="ChecoBarber" />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -47,13 +65,48 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
     <meta name="twitter:image" content={socialImage} />
     <title>{title}</title>
   </head>
-  <body class="flex min-h-screen flex-col">
-    <TopBar />
+  <body class="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+    <TopBar alternates={alternates} />
     <main class="flex-1">
       <slot />
     </main>
    <Footer />
     <NewProductToast />
+    <OfflineBanner />
+    <script>
+      // Service Worker (src/sw.js): solo en producción
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        const teniaControlador = Boolean(navigator.serviceWorker.controller)
+        let recargando = false
+
+        // Se registra cuando el navegador está libre, para no competir con el LCP ni con el resto de la carga
+        window.addEventListener('load', () => {
+          const registrar = () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => console.error('[pwa] No se pudo registrar el SW', err))
+          if ('requestIdleCallback' in window) requestIdleCallback(registrar, { timeout: 5000 })
+          else setTimeout(registrar, 3000)
+        })
+
+        // Actualización limpia: cuando un SW nuevo toma el control, se recarga una vez para usar los archivos nuevos
+        // (no se recarga en la primera instalación ni en medio de un pago).
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          const enPago = location.pathname.startsWith('/checkout') || location.pathname.startsWith('/pago')
+          if (!teniaControlador || recargando || enPago) return
+          recargando = true
+          location.reload()
+        })
+
+        // Volvió la red: reintenta las citas pendientes (navegadores sin Background Sync)
+        window.addEventListener('online', () => {
+          navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ tipo: 'REINTENTAR' }))
+        })
+
+        // Cerrar sesión: borra del dispositivo las páginas guardadas
+        document.addEventListener('submit', (e) => {
+          const form = e.target as HTMLFormElement | null
+          if (form?.getAttribute('action') === '/salir') navigator.serviceWorker.controller?.postMessage({ tipo: 'LIMPIAR_PAGINAS' })
+        })
+      }
+    </script>
   </body>
   
 </html>

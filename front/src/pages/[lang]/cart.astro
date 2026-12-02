@@ -1,0 +1,8 @@
+---
+import { isAltLocale } from '@/i18n/ui'
+import CartPage from '@/presentation/pages/CartPage.astro'
+
+if (!isAltLocale(Astro.params.lang)) return Astro.rewrite('/404')
+---
+
+<CartPage />

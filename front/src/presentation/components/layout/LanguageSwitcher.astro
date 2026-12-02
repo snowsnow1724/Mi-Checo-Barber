@@ -1,0 +1,31 @@
+---
+import { getLocale, languageName, languageShort, locales, paths, useTranslations, type Alternates, type Locale } from '@/i18n/ui'
+
+interface Props {
+  alternates?: Alternates
+}
+
+const { alternates = {} } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+
+// Nombre y sigla de cada idioma: salen de su JSON (lang.name, lang.short)
+// Si la página no tiene versión traducida, el selector lleva a la portada del otro idioma
+const hrefFor = (l: Locale) => alternates[l] ?? paths.home(l)
+---
+
+<nav aria-label={t('lang.label')} class="flex items-center">
+  {locales.map((l) =>
+    l === locale ? (
+      <span lang={l} aria-current="true" title={languageName(l)} class="inline-flex size-9 items-center justify-center text-sm font-bold underline underline-offset-4">{languageShort(l)}</span>
+    ) : (
+      <a
+        href={hrefFor(l)}
+        hreflang={l}
+        lang={l}
+        aria-label={languageName(l)}
+        class="inline-flex size-9 items-center justify-center text-sm transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >{languageShort(l)}</a>
+    )
+  )}
+</nav>

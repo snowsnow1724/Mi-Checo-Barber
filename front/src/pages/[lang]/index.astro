@@ -1,0 +1,11 @@
+---
+// Portada en cualquier idioma con prefijo: /en/, /fr/ ... (el español vive en /)
+import { isAltLocale } from '@/i18n/ui'
+import { loadHome } from '@/presentation/pages/loaders'
+import HomePage from '@/presentation/pages/HomePage.astro'
+
+if (!isAltLocale(Astro.params.lang)) return Astro.rewrite('/404')
+const data = await loadHome(Astro)
+---
+
+<HomePage {...data} />
