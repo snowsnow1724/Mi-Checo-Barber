@@ -1,6 +1,7 @@
 ---
 import type { Category } from '@/domain/catalog/Category'
 import type { Product } from '@/domain/catalog/Product'
+import { useTranslations } from '@/i18n/ui'
 import Hero from '@/presentation/components/layout/Hero.astro'
 import CategorySidebar from '../shared/CategorySidebar.astro'
 import MiniCart from '@/presentation/components/customer/MiniCart.astro'
@@ -15,18 +16,19 @@ interface Props {
 }
 
 const { categories, products, activeCategoryId = null, search = '', error = '' } = Astro.props
+const t = useTranslations(Astro.locals.locale)
 const activeCategory = categories.find((category) => category.id === activeCategoryId)
 
 const title = search
-  ? `Resultados para “${search}”`
+  ? t('shop.results', { q: search })
   : activeCategory
     ? activeCategory.name
-    : 'Todos los productos'
+    : t('shop.all')
 ---
 
 {error ? (
   <div class="p-10 text-center text-destructive">
-    <h3 class="font-bold">Error de conexión</h3>
+    <h3 class="font-bold">{t('shop.error')}</h3>
     <p>{error}</p>
   </div>
 ) : (
@@ -46,7 +48,7 @@ const title = search
             products.map((product) => <ProductCard product={product} />)
           ) : (
             <p class="col-span-full p-10 text-center text-muted-foreground">
-              No se encontraron productos disponibles en esta sección.
+              {t('shop.empty')}
             </p>
           )}
         </div>

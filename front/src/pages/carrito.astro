@@ -1,8 +1,5 @@
 ---
-import CartView from '@/presentation/components/customer/CartView'
-import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
+import CartPage from '@/presentation/pages/CartPage.astro'
 ---
 
-<BaseLayout title="Carrito | ChecoBarber">
-  <CartView client:only="react" />
-</BaseLayout>
+<CartPage />

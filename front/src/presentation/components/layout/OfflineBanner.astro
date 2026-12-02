@@ -1,5 +1,8 @@
 ---
 // Aviso visible cuando el navegador pierde la conexión (la página puede venir del caché)
+import { useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(Astro.locals.locale)
 ---
 
 <div
@@ -9,7 +12,7 @@
   hidden
   class="fixed inset-x-0 bottom-0 z-60 bg-foreground px-4 py-2 text-center text-xs text-background"
 >
-  Sin conexión: estás viendo la versión guardada. Algunas acciones no estarán disponibles.
+  {t('offline.banner')}
 </div>
 
 <script>

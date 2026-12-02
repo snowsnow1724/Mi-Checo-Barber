@@ -32,8 +32,10 @@ function addProduct(button: HTMLButtonElement): void {
     price: Number(button.dataset.productPrice),
     img: button.dataset.productImg ?? '',
   }
-  const root = button.closest('[data-cart-action-root]')
+  const root = button.closest<HTMLElement>('[data-cart-action-root]')
   const status = root?.querySelector<HTMLElement>('[data-cart-status]')
+  // Textos ya traducidos: vienen en los atributos data-msg-* del componente (salen del JSON del idioma)
+  const msg: DOMStringMap = root?.dataset ?? {}
 
   try {
     if (!product.id || !product.name || !Number.isFinite(product.price) || product.price < 0) {
@@ -67,17 +69,21 @@ function addProduct(button: HTMLButtonElement): void {
       stockValue.dataset.stockValue = String(stock)
       stockValue.textContent = String(stock)
       if (stock > 0) {
-        stockLabel.replaceChildren(document.createTextNode('Stock disponible: '), stockValue, document.createTextNode(' unidades'))
+        stockLabel.replaceChildren(
+          document.createTextNode(msg.msgInStock ?? ''),
+          stockValue,
+          document.createTextNode(msg.msgUnits ?? '')
+        )
       } else {
-        stockLabel.textContent = 'Agotado'
+        stockLabel.textContent = msg.msgSoldOut ?? ''
       }
       button.disabled = stock === 0
     }
 
-    if (status) status.textContent = 'Producto agregado al carrito.'
+    if (status) status.textContent = msg.msgOk ?? ''
   } catch (error) {
     console.error('[carrito] No se pudo agregar el producto.', error)
-    if (status) status.textContent = 'No se pudo actualizar el carrito. Intenta de nuevo.'
+    if (status) status.textContent = msg.msgError ?? ''
   }
 }
 

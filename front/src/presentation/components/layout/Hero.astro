@@ -1,25 +1,27 @@
 ---
+import { useTranslations } from '@/i18n/ui'
 import { Badge } from '@/presentation/components/ui/badge'
 import { buttonVariants } from '@/presentation/components/ui/button'
 import ProductImage from '@/presentation/components/shared/ProductImage.astro'
+
+const t = useTranslations(Astro.locals.locale)
 ---
 
 <section class="mx-auto flex min-h-130 w-full max-w-[1600px] flex-col items-center justify-between gap-12 overflow-hidden px-6 py-16 md:flex-row md:px-15 md:py-17.5">
    <div class="max-w-175 flex-1">
       <Badge variant="outline" className="mb-4.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[2px]">
-         Haircuts &amp; Shaves
+         {t('hero.badge')}
       </Badge>
       <h1 class="mb-5 text-[clamp(42px,6vw,76px)] leading-[0.98] font-bold tracking-[-2px]">
-         Chequito Barber.<br />
-         Cuida cada detalle.
+         {t('hero.title1')}<br />
+         {t('hero.title2')}
       </h1>
       <p class="mb-7.5 max-w-140 text-[17px] leading-relaxed text-muted-foreground">
-         Descubre nuestra selección de productos para cabello y barba y lleva tu rutina de cuidado
-         al siguiente nivel.
+         {t('hero.text')}
       </p>
       <div class="flex flex-wrap items-center gap-3">
-         <a href="#catalogo" class={buttonVariants({ size: 'lg', className: 'min-w-37.5' })}>Ver productos</a>
-         <a href="#contacto" class={buttonVariants({ variant: 'outline', size: 'lg', className: 'min-w-37.5' })}>Conoce más</a>
+         <a href="#catalogo" class={buttonVariants({ size: 'lg', className: 'min-w-37.5' })}>{t('hero.shop')}</a>
+         <a href="#contacto" class={buttonVariants({ variant: 'outline', size: 'lg', className: 'min-w-37.5' })}>{t('hero.more')}</a>
       </div>
    </div>
 
@@ -27,9 +29,9 @@ import ProductImage from '@/presentation/components/shared/ProductImage.astro'
       <div class="size-85 max-w-[85%] overflow-hidden rounded-full bg-[#fde2be] shadow-[0_20px_40px_#2224]">
          <ProductImage
             src="/logo.jpg"
-            alt="Logo de ChecoBarber"
-            width="708"
-            height="733"
+            alt={t('hero.logoAlt')}
+            width={708}
+            height={733}
             fetchpriority="high"
             pictureClass="block size-full"
             imageClass="size-full object-cover object-[center_-10px]"

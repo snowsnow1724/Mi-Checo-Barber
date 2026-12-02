@@ -1,6 +1,6 @@
 ---
 import type { Product } from '@/domain/catalog/Product'
-import { alternates, getLocale, useTranslations } from '@/i18n/ui'
+import { useTranslations } from '@/i18n/ui'
 import ProductDetail from '@/presentation/components/customer/ProductDetail.astro'
 import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
 
@@ -10,8 +10,8 @@ interface Props {
   error: string
 }
 
-const { id, product, error } = Astro.props
-const t = useTranslations(getLocale(Astro.currentLocale))
+const { product, error } = Astro.props
+const t = useTranslations(Astro.locals.locale)
 const name = product?.name ?? t('product.fallbackName')
 ---
 
@@ -21,7 +21,6 @@ const name = product?.name ?? t('product.fallbackName')
   image={product?.img || '/logo.jpg'}
   preloadImage={product?.img || '/logo.jpg'}
   type={product ? 'product' : 'website'}
-  alternates={alternates.product(id)}
 >
   {error && <div class="p-10 text-destructive">Error: {error}</div>}
   {!error && !product && <div class="p-10">{t('product.notFound')}</div>}

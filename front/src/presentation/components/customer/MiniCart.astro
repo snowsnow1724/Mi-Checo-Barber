@@ -1,4 +1,7 @@
 ---
+import { useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(Astro.locals.locale)
 ---
 
 <aside
@@ -6,30 +9,30 @@
   class="group/card sticky top-28 my-7.5 mr-7.5 flex w-70 min-w-70 flex-col gap-0 overflow-hidden rounded-none bg-muted/40 p-5 text-xs/relaxed text-card-foreground ring-1 ring-foreground/10 shadow-[0_0_20px_#2222]"
 >
   <div class="flex items-center justify-between pb-4">
-    <h2 class="text-xl font-bold tracking-wide">Tu carrito</h2>
+    <h2 class="text-xl font-bold tracking-wide">{t('mini.title')}</h2>
     <span
       data-mini-cart-count
-      aria-label="Productos en el carrito"
+      aria-label={t('nav.cartCount')}
       class="flex size-7 items-center justify-center rounded-full border px-1.5"
     >0</span>
   </div>
   <div class="h-px bg-border"></div>
 
   <p data-mini-cart-empty class="px-1 py-8 text-center text-sm text-muted-foreground">
-    Aún no has agregado productos.
+    {t('mini.empty')}
   </p>
   <ul data-mini-cart-items class="hidden max-h-87.5 flex-col gap-3 overflow-y-auto py-4"></ul>
 
   <div class="h-px bg-border"></div>
   <div class="flex items-center justify-between py-4">
-    <span>Total</span>
+    <span>{t('mini.total')}</span>
     <strong data-mini-cart-total class="text-lg">$0.00</strong>
   </div>
   <a
     href="/carrito"
     class="inline-flex h-9 items-center justify-center gap-1.5 border border-border bg-background px-2.5 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
   >
-    Ver carrito
+    {t('mini.view')}
   </a>
 </aside>
 

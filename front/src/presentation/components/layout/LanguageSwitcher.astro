@@ -1,31 +1,48 @@
 ---
-import { getLocale, languageName, languageShort, locales, paths, useTranslations, type Alternates, type Locale } from '@/i18n/ui'
+// Botón de idioma (ES | EN | ...). Sale solo de la lista de JSON en src/i18n/ui.ts:
+// si agregas fr.json, aquí aparece "FR" sin tocar nada.
+// Funciona igual en la web y en la app instalada (no depende de la barra de URL).
+import { languageName, languageShort, locales, useTranslations, type Locale } from '@/i18n/ui'
 
-interface Props {
-  alternates?: Alternates
-}
-
-const { alternates = {} } = Astro.props
-const locale = getLocale(Astro.currentLocale)
+const locale = Astro.locals.locale
 const t = useTranslations(locale)
 
-// Nombre y sigla de cada idioma: salen de su JSON (lang.name, lang.short)
-// Si la página no tiene versión traducida, el selector lleva a la portada del otro idioma
-const hrefFor = (l: Locale) => alternates[l] ?? paths.home(l)
+// Misma página con ?lang=xx. El middleware guarda la cookie y regresa a la URL limpia.
+const hrefFor = (l: Locale) => {
+  const url = new URL(Astro.url)
+  url.searchParams.set('lang', l)
+  return url.pathname + url.search
+}
 ---
 
 <nav aria-label={t('lang.label')} class="flex items-center">
   {locales.map((l) =>
     l === locale ? (
-      <span lang={l} aria-current="true" title={languageName(l)} class="inline-flex size-9 items-center justify-center text-sm font-bold underline underline-offset-4">{languageShort(l)}</span>
+      <span
+        lang={l}
+        aria-current="true"
+        title={languageName(l)}
+        class="inline-flex size-9 items-center justify-center text-sm font-bold underline underline-offset-4"
+      >{languageShort(l)}</span>
     ) : (
       <a
         href={hrefFor(l)}
-        hreflang={l}
+        data-cambiar-idioma
         lang={l}
+        rel="nofollow"
         aria-label={languageName(l)}
+        title={languageName(l)}
         class="inline-flex size-9 items-center justify-center text-sm transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >{languageShort(l)}</a>
     )
   )}
 </nav>
+
+<script>
+  // Las páginas que guardó el Service Worker están en el idioma anterior: se borran al cambiar de idioma
+  document.querySelectorAll('[data-cambiar-idioma]').forEach((enlace) =>
+    enlace.addEventListener('click', () => {
+      navigator.serviceWorker?.controller?.postMessage({ tipo: 'LIMPIAR_PAGINAS' })
+    })
+  )
+</script>

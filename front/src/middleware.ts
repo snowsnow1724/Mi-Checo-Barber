@@ -2,6 +2,7 @@ import { defineMiddleware } from 'astro:middleware'
 import { BackendUnavailableError } from '@/application/errors'
 import { endSession, readSessionToken } from '@/infrastructure/auth/session'
 import { getCurrentUser } from '@/infrastructure/container'
+import { isLocale, LANG_COOKIE, localeFromHeader } from '@/i18n/ui'
 import type { User } from '@/domain/auth/User'
 
 // Páginas que requieren haber iniciado sesión
@@ -9,9 +10,27 @@ const PROTECTED = ['/checkout', '/pago', '/mis-compras', '/datos-fiscales']
 
 const ADMIN_ONLY = ['/dashboard']
 
-const matches = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`)
+const UN_ANIO = 60 * 60 * 24 * 365
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // ---------- Idioma ----------
+  // 1) ¿Se picó el botón de idioma? (/cualquier-pagina?lang=en)
+  //    Se guarda la cookie y se regresa a la misma página sin el ?lang (URL limpia).
+  const pedido = context.url.searchParams.get('lang')
+  if (isLocale(pedido)) {
+    context.cookies.set(LANG_COOKIE, pedido, { path: '/', maxAge: UN_ANIO, sameSite: 'lax' })
+    const limpia = new URL(context.url)
+    limpia.searchParams.delete('lang')
+    return context.redirect(limpia.pathname + limpia.search)
+  }
+
+  // 2) Cookie guardada  ->  3) idioma del navegador  ->  4) español
+  const guardado = context.cookies.get(LANG_COOKIE)?.value
+  context.locals.locale = isLocale(guardado)
+    ? guardado
+    : localeFromHeader(context.request.headers.get('accept-language'))
+
+  // ---------- Sesión ----------
   const token = readSessionToken(context.cookies)
   let user: User | null = null
   let backendDown = false
@@ -46,10 +65,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect(`/login?next=${encodeURIComponent(pathname + search)}`)
   }
 
-    if (needsAdmin && user?.role !== 'ADMIN') {
-      if (backendDown || user) return context.redirect('/')
-      return context.redirect(`/login?next=${encodeURIComponent(pathname + search)}`)
+  if (needsAdmin && user?.role !== 'ADMIN') {
+    if (backendDown || user) return context.redirect('/')
+    return context.redirect(`/login?next=${encodeURIComponent(pathname + search)}`)
   }
 
-  return next()
+  const response = await next()
+
+  // ---------- Caché e idioma ----------
+  // La MISMA URL se ve en español o en inglés según la cookie. Por eso ningún caché compartido
+  // (el CDN de Vercel) debe guardar la página: si no, a todos les mostraría el primer idioma que guardó.
+  if (response.headers.get('Content-Type')?.includes('text/html')) {
+    try {
+      response.headers.set('Content-Language', context.locals.locale)
+      response.headers.append('Vary', 'Cookie, Accept-Language')
+      if (response.headers.get('Cache-Control')?.includes('public')) {
+        response.headers.set('Cache-Control', 'private, no-cache')
+      }
+    } catch {
+      // Algunas respuestas traen cabeceras de solo lectura: se dejan como vienen
+    }
+  }
+
+  return response
 })

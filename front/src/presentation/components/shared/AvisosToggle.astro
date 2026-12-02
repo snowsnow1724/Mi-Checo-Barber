@@ -1,9 +1,23 @@
 ---
 // Permiso de notificaciones (Notification API). Sin React: solo un script pequeño.
 // La notificación la muestra el Service Worker (registration.showNotification).
+// Los textos que usa el script viajan en atributos data-* (salen del JSON del idioma).
+import { useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(Astro.locals.locale)
 ---
 
-<div id="avisos" hidden class="flex flex-wrap items-center gap-3 text-xs">
+<div
+  id="avisos"
+  hidden
+  data-msg-on={t('notify.on')}
+  data-msg-blocked={t('notify.blocked')}
+  data-msg-welcome-title={t('notify.welcomeTitle')}
+  data-msg-welcome-body={t('notify.welcomeBody')}
+  data-msg-test-title={t('notify.testTitle')}
+  data-msg-test-body={t('notify.testBody')}
+  class="flex flex-wrap items-center gap-3 text-xs"
+>
   <button
     type="button"
     id="avisos-activar"
@@ -13,11 +27,11 @@
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
       <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
     </svg>
-    Activar avisos
+    {t('notify.enable')}
   </button>
   <p id="avisos-estado" role="status" hidden></p>
   <button type="button" id="avisos-probar" hidden class="underline transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2">
-    Probar aviso
+    {t('notify.test')}
   </button>
 </div>
 
@@ -26,6 +40,7 @@
   const activar = document.getElementById('avisos-activar') as HTMLButtonElement | null
   const estado = document.getElementById('avisos-estado')
   const probar = document.getElementById('avisos-probar') as HTMLButtonElement | null
+  const msg: DOMStringMap = raiz?.dataset ?? {}
 
   async function mostrar(titulo: string, cuerpo: string) {
     const registro = await navigator.serviceWorker.ready
@@ -44,7 +59,7 @@
     activar.hidden = permiso !== 'default'
     probar.hidden = permiso !== 'granted'
     estado.hidden = permiso === 'default'
-    estado.textContent = permiso === 'granted' ? 'Avisos activados' : permiso === 'denied' ? 'Los avisos están bloqueados en este navegador' : ''
+    estado.textContent = permiso === 'granted' ? (msg.msgOn ?? '') : permiso === 'denied' ? (msg.msgBlocked ?? '') : ''
     raiz.hidden = false
   }
 
@@ -53,8 +68,8 @@
     activar?.addEventListener('click', async () => {
       const permiso = await Notification.requestPermission()
       pintar()
-      if (permiso === 'granted') await mostrar('Avisos activados', 'Te avisaremos de productos nuevos y de tus citas.')
+      if (permiso === 'granted') await mostrar(msg.msgWelcomeTitle ?? '', msg.msgWelcomeBody ?? '')
     })
-    probar?.addEventListener('click', () => void mostrar('Aviso de prueba', 'Así se ven los avisos de ChecoBarber.'))
+    probar?.addEventListener('click', () => void mostrar(msg.msgTestTitle ?? '', msg.msgTestBody ?? ''))
   }
 </script>

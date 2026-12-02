@@ -1,13 +1,12 @@
 ---
-import { alternates, cartLabels, getLocale, paths, useTranslations } from '@/i18n/ui'
+import { cartLabels, useTranslations } from '@/i18n/ui'
 import CartView from '@/presentation/components/customer/CartView'
 import BaseLayout from '@/presentation/components/layout/BaseLayout.astro'
 
-const locale = getLocale(Astro.currentLocale)
+const locale = Astro.locals.locale
 const t = useTranslations(locale)
-const TypedCartView = CartView as any
 ---
 
-<BaseLayout title={t('meta.cartTitle')} alternates={alternates.cart()}>
-  <TypedCartView client:only="react" labels={cartLabels(locale)} homeHref={paths.home(locale)} />
+<BaseLayout title={t('meta.cartTitle')}>
+  <CartView client:only="react" labels={cartLabels(locale)} />
 </BaseLayout>

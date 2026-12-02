@@ -1,6 +1,7 @@
 import { MinusIcon } from '@phosphor-icons/react/dist/csr/Minus'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 import { ShoppingCartIcon } from '@phosphor-icons/react/dist/csr/ShoppingCart'
+import type { CartLabels } from '@/i18n/ui'
 import { addItemToCart, useCartStore } from '@/infrastructure/cart/zustandCartStore'
 import { Badge } from '@/presentation/components/ui/badge'
 import { Button, buttonVariants } from '@/presentation/components/ui/button'
@@ -15,7 +16,12 @@ import {
 } from '@/presentation/components/ui/empty'
 import { Separator } from '@/presentation/components/ui/separator'
 
-export default function CartView() {
+interface Props {
+  // Textos del idioma actual (claves cartview.* del JSON). Los manda CartPage.astro.
+  labels: CartLabels
+}
+
+export default function CartView({ labels }: Props) {
   const items = useCartStore((state) => state.items)
   const removeFromCart = useCartStore((state) => state.removeFromCart)
   const deleteFromCart = useCartStore((state) => state.deleteFromCart)
@@ -27,13 +33,13 @@ export default function CartView() {
       <div className="mb-9 flex items-end justify-between gap-8">
         <div>
           <Badge variant="outline" className="mb-2.5 uppercase tracking-wider">
-            Tu compra
+            {labels['cartview.badge']}
           </Badge>
-          <h1 className="mb-2 text-[clamp(32px,5vw,52px)] font-bold leading-tight">Carrito</h1>
-          <p className="text-muted-foreground">{totalItems} producto(s) en tu carrito</p>
+          <h1 className="mb-2 text-[clamp(32px,5vw,52px)] font-bold leading-tight">{labels['cartview.title']}</h1>
+          <p className="text-muted-foreground">{labels['cartview.count'].replace('{n}', String(totalItems))}</p>
         </div>
         <a href="/" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-          Seguir comprando
+          {labels['cartview.keepShopping']}
         </a>
       </div>
 
@@ -43,12 +49,12 @@ export default function CartView() {
             <EmptyMedia variant="icon">
               <ShoppingCartIcon />
             </EmptyMedia>
-            <EmptyTitle>Tu carrito está vacío</EmptyTitle>
-            <EmptyDescription>Agrega algunos productos para comenzar tu compra.</EmptyDescription>
+            <EmptyTitle>{labels['cartview.emptyTitle']}</EmptyTitle>
+            <EmptyDescription>{labels['cartview.emptyText']}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <a href="/" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-              Ver productos
+              {labels['cartview.seeProducts']}
             </a>
           </EmptyContent>
         </Empty>
@@ -61,7 +67,7 @@ export default function CartView() {
                 className="grid grid-cols-[72px_1fr] items-center gap-4 p-4 shadow-[0_0_15px_#2222] sm:grid-cols-[90px_1fr_auto_auto_auto] sm:gap-4.5 sm:p-4.5"
               >
                 <div className="relative flex size-18 items-center justify-center overflow-hidden rounded-lg bg-muted sm:size-22.5">
-                  <span className="text-xs text-muted-foreground">Sin imagen</span>
+                  <span className="text-xs text-muted-foreground">{labels['cartview.noImage']}</span>
                   {item.img && (
                     <img
                       src={item.img}
@@ -74,15 +80,17 @@ export default function CartView() {
 
                 <div className="min-w-0">
                   <h2 className="mb-1.5 text-[17px] font-bold">{item.name}</h2>
-                  <span className="text-xs text-muted-foreground">${item.price.toFixed(2)} por unidad</span>
+                  <span className="text-xs text-muted-foreground">
+                    {labels['cartview.perUnit'].replace('{price}', `$${item.price.toFixed(2)}`)}
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="icon" aria-label="Quitar una unidad" onClick={() => removeFromCart(item.id)}>
+                  <Button variant="outline" size="icon" aria-label={labels['cartview.removeOne']} onClick={() => removeFromCart(item.id)}>
                     <MinusIcon weight="bold" />
                   </Button>
                   <span className="min-w-6 text-center font-bold">{item.quantity}</span>
-                  <Button variant="outline" size="icon" aria-label="Agregar una unidad" onClick={() => addItemToCart.execute(item)}>
+                  <Button variant="outline" size="icon" aria-label={labels['cartview.addOne']} onClick={() => addItemToCart.execute(item)}>
                     <PlusIcon weight="bold" />
                   </Button>
                 </div>
@@ -90,29 +98,29 @@ export default function CartView() {
                 <strong className="whitespace-nowrap">${(item.price * item.quantity).toFixed(2)}</strong>
 
                 <Button variant="outline" size="sm" onClick={() => deleteFromCart(item.id)}>
-                  Eliminar
+                  {labels['cartview.delete']}
                 </Button>
               </Card>
             ))}
           </section>
 
           <Card className="sticky top-28 gap-0 bg-muted/40 p-6">
-            <h2 className="mb-5 text-xl font-bold">Resumen</h2>
+            <h2 className="mb-5 text-xl font-bold">{labels['cartview.summary']}</h2>
             <div className="flex items-center justify-between py-2.5 text-muted-foreground">
-              <span>Productos</span>
+              <span>{labels['cartview.products']}</span>
               <span>{totalItems}</span>
             </div>
             <div className="flex items-center justify-between py-2.5 text-muted-foreground">
-              <span>Subtotal</span>
+              <span>{labels['cartview.subtotal']}</span>
               <span>${totalPrice.toFixed(2)}</span>
             </div>
             <Separator className="my-2.5" />
             <div className="flex items-center justify-between pt-2.5">
-              <span>Total</span>
+              <span>{labels['cartview.total']}</span>
               <strong className="text-xl">${totalPrice.toFixed(2)}</strong>
             </div>
             <a href="/checkout" className={buttonVariants({ size: 'lg', className: 'mt-5 w-full' })}>
-              Continuar al checkout
+              {labels['cartview.checkout']}
             </a>
           </Card>
         </div>

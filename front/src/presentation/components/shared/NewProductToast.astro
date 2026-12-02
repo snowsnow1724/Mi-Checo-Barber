@@ -2,14 +2,28 @@
 // Se lee del esquema de astro.config (tiene valor por defecto). Con import.meta.env quedaba
 // `undefined` cuando la variable no estaba en el .env y la suscripción nunca se conectaba.
 import { PUBLIC_GRAPHQL_WS_URL } from 'astro:env/client'
+import { useTranslations } from '@/i18n/ui'
 
 interface Props {
   admin?: boolean
 }
 const { admin = false } = Astro.props
+const t = useTranslations(Astro.locals.locale)
 ---
 
-<div id="toast-root" data-ws={PUBLIC_GRAPHQL_WS_URL} data-admin={admin ? '1' : ''} hidden></div>
+<!-- Los textos del aviso viajan en atributos data-* (salen del JSON del idioma) -->
+<div
+  id="toast-root"
+  data-ws={PUBLIC_GRAPHQL_WS_URL}
+  data-admin={admin ? '1' : ''}
+  data-msg-new={t('toast.new')}
+  data-msg-close={t('toast.close')}
+  data-msg-no-category={t('toast.noCategory')}
+  data-msg-manage={t('toast.manage')}
+  data-msg-view={t('toast.view')}
+  data-msg-system={t('toast.system')}
+  hidden
+></div>
 <div id="toast-list" aria-live="polite" class="fixed right-4 bottom-4 z-50 flex w-72 flex-col gap-2"></div>
 
 <script>
@@ -28,6 +42,9 @@ const { admin = false } = Astro.props
   const flags = window as unknown as { __newProductSubscribed?: boolean }
   let queue: Promise<void> = Promise.resolve()
   let initializing = false
+
+  // Textos traducidos que dejó el servidor en #toast-root
+  const textos = (): DOMStringMap => document.getElementById('toast-root')?.dataset ?? {}
 
   function refreshCatalog(): void {
     queue = queue.then(() => {
@@ -49,7 +66,8 @@ const { admin = false } = Astro.props
   }
 
   function show(product: NewProduct) {
-    const admin = document.getElementById('toast-root')?.dataset.admin === '1'
+    const msg = textos()
+    const admin = msg.admin === '1'
     const list = toastList()
     list.querySelector(`[data-id="${product.id}"]`)?.remove()
 
@@ -61,11 +79,11 @@ const { admin = false } = Astro.props
     head.className = 'flex items-start justify-between gap-2'
     const title = document.createElement('span')
     title.className = 'font-bold'
-    title.textContent = 'Nuevo producto'
+    title.textContent = msg.msgNew ?? ''
     const close = document.createElement('button')
     close.type = 'button'
     close.textContent = '✕'
-    close.setAttribute('aria-label', 'Cerrar aviso')
+    close.setAttribute('aria-label', msg.msgClose ?? '')
     close.className = 'text-muted-foreground hover:text-foreground'
     close.addEventListener('click', () => card.remove())
     head.append(title, close)
@@ -76,12 +94,12 @@ const { admin = false } = Astro.props
 
     const meta = document.createElement('p')
     meta.className = 'text-muted-foreground'
-    meta.textContent = `${product.category?.name ?? 'Sin categoría'} · ${money.format(product.price)}`
+    meta.textContent = `${product.category?.name ?? msg.msgNoCategory ?? ''} · ${money.format(product.price)}`
 
     const link = document.createElement('a')
     link.className = 'mt-2 inline-block font-bold underline'
     link.href = admin ? `/dashboard/productos/${product.id}` : `/producto/${product.id}`
-    link.textContent = admin ? 'Administrar' : 'Ver producto'
+    link.textContent = (admin ? msg.msgManage : msg.msgView) ?? ''
 
     card.append(head, name, meta, link)
     list.prepend(card)
@@ -92,9 +110,10 @@ const { admin = false } = Astro.props
   // Si la pestaña está oculta y el usuario dio permiso, el aviso lo muestra el Service Worker
   async function notifyNewProduct(product: NewProduct) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || document.visibilityState === 'visible') return
-    const admin = document.getElementById('toast-root')?.dataset.admin === '1'
+    const msg = textos()
+    const admin = msg.admin === '1'
     const registro = await navigator.serviceWorker?.ready
-    await registro?.showNotification('Nuevo producto en ChecoBarber', {
+    await registro?.showNotification(msg.msgSystem ?? 'ChecoBarber', {
       body: `${product.name} · ${money.format(product.price)}`,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',

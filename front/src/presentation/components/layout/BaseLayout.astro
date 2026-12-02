@@ -1,6 +1,6 @@
 ---
 import '@/styles/global.css'
-import { defaultLocale, getLocale, locales, ogLocale, useTranslations, type Alternates } from '@/i18n/ui'
+import { defaultLocale, locales, ogLocale, useTranslations } from '@/i18n/ui'
 import TopBar from '@/presentation/components/layout/TopBar.astro'
 import Footer from '@/presentation/components/layout/Footer.astro'
 import OfflineBanner from '@/presentation/components/layout/OfflineBanner.astro'
@@ -12,11 +12,10 @@ interface Props {
   image?: string
   preloadImage?: string
   type?: 'website' | 'product'
-  // Versiones de esta misma página en cada idioma (hreflang y selector de idioma)
-  alternates?: Alternates
 }
 
-const locale = getLocale(Astro.currentLocale)
+// Idioma de esta petición: lo decide src/middleware.ts (cookie "lang" o idioma del navegador)
+const locale = Astro.locals.locale
 const t = useTranslations(locale)
 const {
   title = 'ChecoBarber',
@@ -24,13 +23,12 @@ const {
   image = '/logo.jpg',
   preloadImage = '/logo.jpg',
   type = 'website',
-  alternates = {},
 } = Astro.props
-const alternateLinks = locales.filter((l) => alternates[l]).map((l) => ({ hreflang: l, href: new URL(alternates[l]!, Astro.url.origin).href }))
-const defaultAlternate = alternates[defaultLocale] ? new URL(alternates[defaultLocale]!, Astro.url.origin).href : null
 const canonical = new URL(Astro.url.pathname, Astro.url.origin).href
 const socialImage = new URL(image, Astro.url.origin).href
 const optimizedPreloadImage = optimizedImageUrl(preloadImage)
+// Manifiesto de la app en el idioma actual (el de español lo genera @vite-pwa/astro)
+const manifestHref = locale === defaultLocale ? '/manifest.webmanifest' : `/manifest.${locale}.webmanifest`
 ---
 
 <!doctype html>
@@ -42,15 +40,13 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <!-- PWA -->
-    <link rel="manifest" href={locale === defaultLocale ? '/manifest.webmanifest' : `/manifest.${locale}.webmanifest`} />
+    <link rel="manifest" href={manifestHref} />
     <meta name="theme-color" content="#171717" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="ChecoBarber" />
     <link rel="preload" as="image" href={optimizedPreloadImage} fetchpriority="high" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {alternateLinks.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
-    {defaultAlternate && <link rel="alternate" hreflang="x-default" href={defaultAlternate} />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="ChecoBarber" />
     <meta property="og:locale" content={ogLocale[locale]} />
@@ -66,11 +62,11 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
     <title>{title}</title>
   </head>
   <body class="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-    <TopBar alternates={alternates} />
+    <TopBar />
     <main class="flex-1">
       <slot />
     </main>
-   <Footer />
+    <Footer />
     <NewProductToast />
     <OfflineBanner />
     <script>
@@ -108,5 +104,4 @@ const optimizedPreloadImage = optimizedImageUrl(preloadImage)
       }
     </script>
   </body>
-  
 </html>

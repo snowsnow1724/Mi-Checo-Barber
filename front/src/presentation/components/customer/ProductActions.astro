@@ -1,19 +1,30 @@
 ---
 import type { Product } from '@/domain/catalog/Product'
+import { useTranslations } from '@/i18n/ui'
 
 interface Props {
   product: Product
 }
 
 const { product } = Astro.props
+const t = useTranslations(Astro.locals.locale)
 const inStock = product.stock > 0
 ---
 
-<div data-cart-action-root class="flex w-full flex-col items-start">
+<!-- Los textos que cambia el script (cartActions.ts) viajan en atributos data-* porque el script no puede usar t() -->
+<div
+  data-cart-action-root
+  data-msg-ok={t('cart.added')}
+  data-msg-error={t('cart.error')}
+  data-msg-in-stock={t('product.inStock')}
+  data-msg-units={t('product.units')}
+  data-msg-sold-out={t('product.soldOut')}
+  class="flex w-full flex-col items-start"
+>
   <p data-stock-label class={`mb-6 text-[13px] ${inStock ? 'text-green-600' : 'text-destructive'}`}>
-    {inStock ? 'Stock disponible: ' : ''}
+    {inStock ? t('product.inStock') : ''}
     <span data-stock-value={product.stock}>{inStock ? product.stock : ''}</span>
-    {inStock ? ' unidades' : 'Agotado'}
+    {inStock ? t('product.units') : t('product.soldOut')}
   </p>
   <div class="flex flex-wrap gap-2.5">
     <button
@@ -24,13 +35,13 @@ const inStock = product.stock > 0
       data-product-price={product.price}
       data-product-img={product.img}
       disabled={!inStock}
-      aria-label={`Añadir ${product.name} al carrito`}
+      aria-label={t('card.addAria', { name: product.name })}
       class="inline-flex h-9 min-w-50 items-center justify-center gap-1.5 border border-transparent bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
     >
-      Añadir al carrito
+      {t('product.addToCart')}
     </button>
     <a href="/carrito" class="inline-flex h-9 items-center justify-center gap-1.5 border border-border bg-background px-2.5 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-      Ir al carrito
+      {t('product.goToCart')}
     </a>
   </div>
   <span data-cart-status role="status" class="sr-only"></span>

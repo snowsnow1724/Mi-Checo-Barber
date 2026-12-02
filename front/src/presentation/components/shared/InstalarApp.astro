@@ -1,6 +1,9 @@
 ---
 // Botón propio "Instalar app" (beforeinstallprompt). Sin React: solo un script pequeño.
 // Está oculto hasta que el navegador avisa que la app es instalable (Chrome/Edge/Android).
+import { useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(Astro.locals.locale)
 ---
 
 <button
@@ -12,7 +15,7 @@
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
     <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
   </svg>
-  Instalar app
+  {t('install.button')}
 </button>
 
 <script>

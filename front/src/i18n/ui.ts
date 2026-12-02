@@ -1,25 +1,31 @@
-// Textos y rutas de la tienda. Los textos viven en archivos JSON (uno por idioma):
+// Textos de la tienda. Los textos viven en archivos JSON (uno por idioma):
 //   src/i18n/locales/es.json   src/i18n/locales/en.json
-// Astro decide el idioma por la URL:  /...  -> es (por defecto, sin prefijo)   /en/...  -> en
+// El idioma NO va en la URL ni en carpetas: se guarda en la cookie "lang" (ver src/middleware.ts).
+// Todas las páginas tienen una sola ruta (/, /producto/7, /carrito...) y muestran el idioma elegido.
 import es from './locales/es.json'
 import en from './locales/en.json'
 
 // ---------- 1. Idiomas disponibles ----------
-// Para agregar un idioma: crea locales/<código>.json, impórtalo aquí y agrégalo a `dictionaries`.
+// Para agregar un idioma: crea locales/fr.json (mismas claves que es.json), impórtalo arriba
+// y agrégalo aquí: { es, en, fr }. No hace falta crear carpetas ni páginas nuevas.
 export const dictionaries = { es, en }
 export type Locale = keyof typeof dictionaries
 export const locales = Object.keys(dictionaries) as Locale[]
 export const defaultLocale: Locale = 'es'
 
-// Idiomas con prefijo en la URL (todos menos el de por defecto)
-export const altLocales = locales.filter((l) => l !== defaultLocale)
-export const isLocale = (value: unknown): value is Locale => typeof value === 'string' && value in dictionaries
-export const isAltLocale = (value: unknown): value is Locale => isLocale(value) && value !== defaultLocale
+// Nombre de la cookie donde se guarda el idioma elegido
+export const LANG_COOKIE = 'lang'
 
-export type Alternates = Partial<Record<Locale, string>>
+export const isLocale = (value: unknown): value is Locale =>
+  typeof value === 'string' && value in dictionaries
 
-export function getLocale(currentLocale: string | undefined): Locale {
-  return isLocale(currentLocale) ? currentLocale : defaultLocale
+// Idioma preferido del navegador. Ej. Accept-Language: "en-US,en;q=0.9,es;q=0.8" -> "en"
+export function localeFromHeader(header: string | null): Locale {
+  for (const part of (header ?? '').split(',')) {
+    const code = part.split(';')[0].trim().slice(0, 2).toLowerCase()
+    if (isLocale(code)) return code
+  }
+  return defaultLocale
 }
 
 // ---------- 2. Traducción ----------
@@ -30,6 +36,7 @@ export const ui: Record<Locale, Record<UiKey, string>> = dictionaries
 
 export type Translate = (key: UiKey, vars?: Record<string, string | number>) => string
 
+// Uso:  const t = useTranslations(Astro.locals.locale)   ->   t('nav.login')   t('nav.greeting', { name })
 export function useTranslations(locale: Locale): Translate {
   const dict = ui[locale]
   return (key, vars = {}) =>
@@ -47,30 +54,7 @@ export function cartLabels(locale: Locale): CartLabels {
   ) as CartLabels
 }
 
-// ---------- 3. Rutas por idioma ----------
-// Español: /categoria/3, /producto/7, /carrito. Resto de idiomas: /<código>/category/3, /<código>/product/7, /<código>/cart
-// (una sola carpeta src/pages/[lang]/ atiende a todos). Las páginas sin traducir mantienen su ruta en español.
-const prefix = (l: Locale) => (l === defaultLocale ? '' : `/${l}`)
-
-export const paths = {
-  home: (l: Locale) => (l === defaultLocale ? '/' : `/${l}/`),
-  category: (l: Locale, id: string) => (l === defaultLocale ? `/categoria/${id}` : `${prefix(l)}/category/${id}`),
-  product: (l: Locale, id: string) => (l === defaultLocale ? `/producto/${id}` : `${prefix(l)}/product/${id}`),
-  cart: (l: Locale) => (l === defaultLocale ? '/carrito' : `${prefix(l)}/cart`),
-}
-
-// Páginas equivalentes en cada idioma (para hreflang y para el selector de idioma)
-const forAll = (build: (l: Locale) => string): Alternates =>
-  Object.fromEntries(locales.map((l) => [l, build(l)])) as Alternates
-
-export const alternates = {
-  home: (): Alternates => forAll((l) => paths.home(l)),
-  category: (id: string): Alternates => forAll((l) => paths.category(l, id)),
-  product: (id: string): Alternates => forAll((l) => paths.product(l, id)),
-  cart: (): Alternates => forAll((l) => paths.cart(l)),
-}
-
-// ---------- 4. Datos del idioma que también salen del JSON ----------
+// ---------- 3. Datos del idioma que también salen del JSON ----------
 export const ogLocale = Object.fromEntries(locales.map((l) => [l, ui[l]['lang.og']])) as Record<Locale, string>
 export const languageName = (l: Locale) => ui[l]['lang.name']
 export const languageShort = (l: Locale) => ui[l]['lang.short']

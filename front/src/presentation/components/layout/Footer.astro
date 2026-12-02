@@ -1,10 +1,12 @@
 ---
 import { FacebookLogoIcon, GithubLogoIcon, InstagramLogoIcon, LinkedinLogoIcon } from '@phosphor-icons/react/dist/ssr'
+import { useTranslations } from '@/i18n/ui'
 import { Separator } from '@/presentation/components/ui/separator'
 import ProductImage from '@/presentation/components/shared/ProductImage.astro'
 import AvisosToggle from '@/presentation/components/shared/AvisosToggle.astro'
 import InstalarApp from '@/presentation/components/shared/InstalarApp.astro'
 
+const t = useTranslations(Astro.locals.locale)
 const user = Astro.locals.user
 
 const socials = [
@@ -15,14 +17,14 @@ const socials = [
 ]
 
 const sitemap = [
-  { label: 'Tienda', href: '/' },
-    { label: 'Agendar cita', href: '/citas' },
-  { label: 'Carrito', href: '/carrito' },
+  { label: t('footer.store'), href: '/' },
+  { label: t('nav.book'), href: '/citas' },
+  { label: t('footer.cart'), href: '/carrito' },
   ...(user
     ? []
     : [
-        { label: 'Iniciar sesión', href: '/login' },
-        { label: 'Registrarse', href: '/registro' },
+        { label: t('nav.login'), href: '/login' },
+        { label: t('nav.register'), href: '/registro' },
       ]),
 ]
 ---
@@ -51,14 +53,14 @@ const sitemap = [
 
     <section class="grid grid-cols-2 gap-8">
       <div class="flex flex-col items-start gap-2">
-        <h2 class="mb-3 text-xl font-bold">Contacto</h2>
+        <h2 class="mb-3 text-xl font-bold">{t('footer.contact')}</h2>
         <a href="tel:+523337296008" class="transition-opacity hover:opacity-60">+52 333 729 6008</a>
         <a href="mailto:a23300700@ceti.mx" class="transition-opacity hover:opacity-60">a23300700@ceti.mx</a>
         <span class="max-w-55 text-pretty">Checo Barber. Haircuts &amp; Shaves. Est. 2025</span>
       </div>
 
       <div class="flex flex-col items-start">
-        <h2 class="mb-3 text-xl font-bold">Mapa del sitio</h2>
+        <h2 class="mb-3 text-xl font-bold">{t('footer.sitemap')}</h2>
         <ul class="flex flex-col gap-2">
           {sitemap.map((item) => (
             <li>
